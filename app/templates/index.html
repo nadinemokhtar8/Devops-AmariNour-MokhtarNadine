@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord – IT Incidents{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+  <div class="col">
+    <h2 class="fw-bold"><i class="bi bi-speedometer2 me-2 text-primary"></i>Tableau de bord</h2>
+    <p class="text-muted">Vue d'ensemble des incidents IT</p>
+  </div>
+  <div class="col-auto align-self-center">
+    <a href="{{ url_for('main.create_incident') }}" class="btn btn-primary">
+      <i class="bi bi-plus-circle me-1"></i>Nouvel incident
+    </a>
+  </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body d-flex align-items-center">
+        <div class="stat-icon bg-primary bg-opacity-10 text-primary rounded-3 p-3 me-3">
+          <i class="bi bi-clipboard-data fs-2"></i>
+        </div>
+        <div>
+          <div class="fs-1 fw-bold text-primary">{{ stats.total }}</div>
+          <div class="text-muted small">Total incidents</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body d-flex align-items-center">
+        <div class="stat-icon bg-danger bg-opacity-10 text-danger rounded-3 p-3 me-3">
+          <i class="bi bi-exclamation-triangle fs-2"></i>
+        </div>
+        <div>
+          <div class="fs-1 fw-bold text-danger">{{ stats.open }}</div>
+          <div class="text-muted small">Ouverts</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body d-flex align-items-center">
+        <div class="stat-icon bg-warning bg-opacity-10 text-warning rounded-3 p-3 me-3">
+          <i class="bi bi-arrow-repeat fs-2"></i>
+        </div>
+        <div>
+          <div class="fs-1 fw-bold text-warning">{{ stats.in_progress }}</div>
+          <div class="text-muted small">En cours</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body d-flex align-items-center">
+        <div class="stat-icon bg-success bg-opacity-10 text-success rounded-3 p-3 me-3">
+          <i class="bi bi-check-circle fs-2"></i>
+        </div>
+        <div>
+          <div class="fs-1 fw-bold text-success">{{ stats.resolved }}</div>
+          <div class="text-muted small">Résolus</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Priority Alerts Row -->
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm border-start border-danger border-4">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+          <div class="text-danger fw-semibold"><i class="bi bi-fire me-1"></i>Critiques</div>
+          <div class="fs-3 fw-bold text-danger">{{ stats.critical }}</div>
+        </div>
+        <a href="{{ url_for('main.list_incidents', priority='critical') }}" class="btn btn-outline-danger btn-sm">Voir</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm border-start border-warning border-4">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+          <div class="text-warning fw-semibold"><i class="bi bi-exclamation-circle me-1"></i>Haute priorité</div>
+          <div class="fs-3 fw-bold text-warning">{{ stats.high }}</div>
+        </div>
+        <a href="{{ url_for('main.list_incidents', priority='high') }}" class="btn btn-outline-warning btn-sm">Voir</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Incidents -->
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+    <h5 class="mb-0 fw-semibold"><i class="bi bi-clock-history me-2"></i>Incidents récents</h5>
+    <a href="{{ url_for('main.list_incidents') }}" class="btn btn-outline-primary btn-sm">Voir tous</a>
+  </div>
+  <div class="card-body p-0">
+    {% if recent_incidents %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Titre</th>
+            <th>Service</th>
+            <th>Priorité</th>
+            <th>Statut</th>
+            <th>Date</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for inc in recent_incidents %}
+          <tr>
+            <td class="text-muted">{{ inc.id }}</td>
+            <td class="fw-semibold">{{ inc.title }}</td>
+            <td><i class="bi bi-hdd-network me-1 text-muted"></i>{{ inc.service }}</td>
+            <td>{% include 'partials/priority_badge.html' %}</td>
+            <td>{% include 'partials/status_badge.html' %}</td>
+            <td class="text-muted small">{{ inc.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+            <td>
+              <a href="{{ url_for('main.view_incident', incident_id=inc.id) }}"
+                 class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-eye"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+      Aucun incident pour le moment.
+      <br>
+      <a href="{{ url_for('main.create_incident') }}" class="btn btn-primary mt-3">
+        <i class="bi bi-plus-circle me-1"></i>Créer le premier incident
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

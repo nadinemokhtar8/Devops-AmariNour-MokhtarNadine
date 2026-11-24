@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Incident #{{ incident.id }} – IT Incidents{% endblock %}
+
+{% block content %}
+
+{% set priority_map = {
+  'low':      ('success', 'bi-arrow-down-circle',  'Faible'),
+  'medium':   ('info',    'bi-dash-circle',         'Moyen'),
+  'high':     ('warning', 'bi-arrow-up-circle',     'Haute'),
+  'critical': ('danger',  'bi-fire',                'Critique')
+} %}
+{% set status_map = {
+  'open':        ('danger',    'bi-record-circle',    'Ouvert'),
+  'in_progress': ('warning',   'bi-arrow-clockwise',  'En cours'),
+  'resolved':    ('success',   'bi-check-circle',     'Résolu'),
+  'closed':      ('secondary', 'bi-x-circle',         'Fermé')
+} %}
+{% set p = priority_map.get(incident.priority, ('secondary', 'bi-question', incident.priority)) %}
+{% set s = status_map.get(incident.status, ('secondary', 'bi-question', incident.status)) %}
+
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Tableau de bord</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('main.list_incidents') }}">Incidents</a></li>
+        <li class="breadcrumb-item active">Incident #{{ incident.id }}</li>
+      </ol>
+    </nav>
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-start mb-4">
+      <div>
+        <h2 class="fw-bold mb-1">{{ incident.title }}</h2>
+        <div class="d-flex gap-2 mt-2">
+          <span class="badge bg-{{ p[0] }} fs-6">
+            <i class="bi {{ p[1] }} me-1"></i>{{ p[2] }}
+          </span>
+          <span class="badge bg-{{ s[0] }} fs-6">
+            <i class="bi {{ s[1] }} me-1"></i>{{ s[2] }}
+          </span>
+        </div>
+      </div>
+      <div class="btn-group">
+        <a href="{{ url_for('main.edit_incident', incident_id=incident.id) }}"
+           class="btn btn-primary">
+          <i class="bi bi-pencil me-1"></i>Modifier
+        </a>
+        <button type="button" class="btn btn-danger"
+                onclick="confirmDelete({{ incident.id }}, '{{ incident.title|replace("'","\\'")|e }}')">
+          <i class="bi bi-trash me-1"></i>Supprimer
+        </button>
+      </div>
+    </div>
+
+    <!-- Main card -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+
+        <!-- Meta info row -->
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6 col-md-3">
+            <div class="text-muted small mb-1"><i class="bi bi-hash me-1"></i>ID</div>
+            <div class="fw-semibold">#{{ incident.id }}</div>
+          </div>
+          <div class="col-sm-6 col-md-3">
+            <div class="text-muted small mb-1"><i class="bi bi-hdd-network me-1"></i>Service</div>
+            <div class="fw-semibold">{{ incident.service }}</div>
+          </div>
+          <div class="col-sm-6 col-md-3">
+            <div class="text-muted small mb-1"><i class="bi bi-person me-1"></i>Rapporté par</div>
+            <div class="fw-semibold">{{ incident.reported_by }}</div>
+          </div>
+          <div class="col-sm-6 col-md-3">
+            <div class="text-muted small mb-1"><i class="bi bi-calendar me-1"></i>Créé le</div>
+            <div class="fw-semibold">{{ incident.created_at.strftime('%d/%m/%Y à %H:%M') }}</div>
+          </div>
+        </div>
+
+        <hr/>
+
+        <!-- Description -->
+        <div>
+          <h5 class="fw-semibold mb-3">
+            <i class="bi bi-text-paragraph me-2 text-muted"></i>Description
+          </h5>
+          <div class="bg-light rounded-3 p-3">
+            {{ incident.description|nl2br }}
+          </div>
+        </div>
+
+        {% if incident.updated_at != incident.created_at %}
+        <div class="mt-3 text-muted small">
+          <i class="bi bi-clock-history me-1"></i>
+          Dernière modification : {{ incident.updated_at.strftime('%d/%m/%Y à %H:%M') }}
+        </div>
+        {% endif %}
+
+      </div>
+    </div>
+
+    <!-- Back button -->
+    <a href="{{ url_for('main.list_incidents') }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i>Retour à la liste
+    </a>
+
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog">
+    <form method="post" id="deleteForm">
+      <div class="modal-content">
+        <div class="modal-header border-0">
+          <h5 class="modal-title text-danger"><i class="bi bi-trash me-2"></i>Confirmer la suppression</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          Voulez-vous vraiment supprimer l'incident <strong id="deleteIncidentTitle"></strong> ?
+          <br><span class="text-danger small">Cette action est irréversible.</span>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash me-1"></i>Supprimer
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
