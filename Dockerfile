@@ -1,13 +1,19 @@
 # ─────────────────────────────────────────────
 #  Stage 1 – Build / install dependencies
+#  Uses pre-downloaded wheels (no internet needed)
 # ─────────────────────────────────────────────
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
 
-# Install dependencies into a prefix so we can copy them cleanly
+# Copy pre-downloaded wheels and requirements
+COPY wheels/ /wheels/
 COPY requirements.txt .
-RUN pip install --prefix=/install --no-cache-dir -r requirements.txt
+
+# Install from local wheels — no network required
+RUN pip install --prefix=/install --no-cache-dir \
+    --no-index --find-links=/wheels \
+    -r requirements.txt
 
 
 # ─────────────────────────────────────────────
@@ -18,6 +24,9 @@ FROM python:3.11-slim
 # Non-root user for security
 RUN useradd --create-home appuser
 WORKDIR /home/appuser/app
+
+# Ensure data directory exists with correct permissions
+RUN mkdir -p /home/appuser/app/data && chown -R appuser:appuser /home/appuser/app
 
 # Copy installed packages from builder stage
 COPY --from=builder /install /usr/local
