@@ -1,19 +1,12 @@
 # ─────────────────────────────────────────────
 #  Stage 1 – Build / install dependencies
-#  Uses pre-downloaded wheels (no internet needed)
 # ─────────────────────────────────────────────
 FROM python:3.11-slim AS builder
 
 WORKDIR /app
 
-# Copy pre-downloaded wheels and requirements
-COPY wheels/ /wheels/
 COPY requirements.txt .
-
-# Install from local wheels — no network required
-RUN pip install --prefix=/install --no-cache-dir \
-    --no-index --find-links=/wheels \
-    -r requirements.txt
+RUN pip install --prefix=/install --no-cache-dir --timeout=120 --retries=5 -r requirements.txt
 
 
 # ─────────────────────────────────────────────

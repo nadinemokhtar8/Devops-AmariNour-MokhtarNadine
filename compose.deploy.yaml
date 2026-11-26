@@ -8,7 +8,7 @@ services:
   web:
     # Remplacer <VOTRE-USERNAME-GITHUB> par votre nom d'utilisateur GitHub
     # Exemple : ghcr.io/nadine/gestion-incidents:latest
-    image: ghcr.io/${GITHUB_REPOSITORY_OWNER:-mon-utilisateur}/${IMAGE_NAME:-gestion-incidents}:latest
+    image: ghcr.io/${GITHUB_REPOSITORY_OWNER:-nadinemokhtar8}/${IMAGE_NAME:-devops-amarinour-mokhtarnadine}:latest
     container_name: application_web_prod
     restart: unless-stopped
     ports:
