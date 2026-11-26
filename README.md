@@ -362,3 +362,4 @@ docker compose up -d
 ## 📄 Licence
 
 Projet universitaire – Mini-Projet DevOps 2026
+.
