@@ -1,0 +1,30 @@
+services:
+
+  # ── Flask application ──────────────────────────────────
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: incident-manager:latest
+    container_name: incident_manager_web
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-production}
+      DATABASE_URL: sqlite:////home/appuser/app/data/incidents.db
+      FLASK_ENV: ${FLASK_ENV:-production}
+    volumes:
+      # Persist the SQLite database outside the container
+      - db_data:/home/appuser/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  db_data:
+    driver: local
