@@ -1,0 +1,10 @@
+{% set status_map = {
+  'open':        ('danger',    'bi-record-circle',    'Ouvert'),
+  'in_progress': ('warning',   'bi-arrow-clockwise',  'En cours'),
+  'resolved':    ('success',   'bi-check-circle',     'Résolu'),
+  'closed':      ('secondary', 'bi-x-circle',         'Fermé')
+} %}
+{% set s = status_map.get(inc.status, ('secondary', 'bi-question', inc.status)) %}
+<span class="badge bg-{{ s[0] }}">
+  <i class="bi {{ s[1] }} me-1"></i>{{ s[2] }}
+</span>

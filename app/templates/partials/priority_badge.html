@@ -1,0 +1,10 @@
+{% set priority_map = {
+  'low':      ('success', 'bi-arrow-down-circle',  'Faible'),
+  'medium':   ('info',    'bi-dash-circle',         'Moyen'),
+  'high':     ('warning', 'bi-arrow-up-circle',     'Haute'),
+  'critical': ('danger',  'bi-fire',                'Critique')
+} %}
+{% set p = priority_map.get(inc.priority, ('secondary', 'bi-question', inc.priority)) %}
+<span class="badge bg-{{ p[0] }}">
+  <i class="bi {{ p[1] }} me-1"></i>{{ p[2] }}
+</span>

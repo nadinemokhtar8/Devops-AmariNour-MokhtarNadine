@@ -1,0 +1,78 @@
+/* =========================================================
+   IT Incident Manager – Custom Styles
+   ========================================================= */
+
+:root {
+  --brand-primary: #0d6efd;
+  --brand-dark: #212529;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+/* ── Navbar ────────────────────────────────────────────── */
+.navbar-brand {
+  font-size: 1.1rem;
+  letter-spacing: 0.5px;
+}
+
+/* ── Stat cards ─────────────────────────────────────────── */
+.stat-icon {
+  min-width: 60px;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Tables ─────────────────────────────────────────────── */
+.table td, .table th {
+  vertical-align: middle;
+}
+
+/* ── Badges ─────────────────────────────────────────────── */
+.badge {
+  font-weight: 500;
+  font-size: 0.75rem;
+}
+
+/* ── Cards ──────────────────────────────────────────────── */
+.card {
+  border-radius: 0.75rem;
+}
+
+.card-header {
+  border-radius: 0.75rem 0.75rem 0 0 !important;
+}
+
+/* ── Forms ──────────────────────────────────────────────── */
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}
+
+/* ── Footer ─────────────────────────────────────────────── */
+footer {
+  font-size: 0.85rem;
+}
+
+/* ── Priority row accent ────────────────────────────────── */
+.border-4 {
+  border-width: 4px !important;
+}
+
+/* ── Responsive table ───────────────────────────────────── */
+@media (max-width: 576px) {
+  .btn-group-sm .btn {
+    padding: 0.2rem 0.4rem;
+  }
+}
