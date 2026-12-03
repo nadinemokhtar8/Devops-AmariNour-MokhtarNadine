@@ -1,0 +1,26 @@
+# =============================================================================
+# Mini-Projet DevOps 2026-2027 — Mission 7 : Déploiement depuis GHCR
+# Ce fichier déploie l'application directement depuis l'image publiée
+# dans GitHub Container Registry (GHCR), SANS reconstruire le code source.
+# =============================================================================
+
+services:
+  web:
+    # Remplacer <VOTRE-USERNAME-GITHUB> par votre nom d'utilisateur GitHub
+    # Exemple : ghcr.io/nadine/gestion-incidents:latest
+    image: ghcr.io/${GITHUB_REPOSITORY_OWNER:-nadinemokhtar8}/${IMAGE_NAME:-devops-amarinour-mokhtarnadine}:latest
+    container_name: application_web_prod
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-cle-secrete-production-2026}
+      DATABASE_URL: sqlite:////home/appuser/app/data/incidents.db
+      FLASK_ENV: production
+    volumes:
+      # Persistance de la base de données SQLite sur la machine hôte
+      - db_prod_data:/home/appuser/app/data
+
+volumes:
+  db_prod_data:
+    driver: local

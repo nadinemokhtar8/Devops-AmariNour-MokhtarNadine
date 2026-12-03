@@ -28,6 +28,25 @@ def create_app(config=None):
     if config:
         app.config.update(config)
 
+    # Ensure the directory for SQLite database exists if using SQLite
+    db_uri = app.config.get("SQLALCHEMY_DATABASE_URI", "")
+    if db_uri.startswith("sqlite:////"):
+        db_path = db_uri.replace("sqlite:////", "/")
+        db_dir = os.path.dirname(db_path)
+        if db_dir:
+            try:
+                os.makedirs(db_dir, exist_ok=True)
+            except Exception:
+                pass
+    elif db_uri.startswith("sqlite:///"):
+        db_path = db_uri.replace("sqlite:///", "")
+        db_dir = os.path.dirname(db_path)
+        if db_dir:
+            try:
+                os.makedirs(db_dir, exist_ok=True)
+            except Exception:
+                pass
+
     db.init_app(app)
 
     from .routes import main
